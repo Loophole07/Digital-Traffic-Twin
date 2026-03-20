@@ -3,12 +3,13 @@ import { vehicles, roads } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 
 export default defineEventHandler(async () => {
+  // Only return active vehicles
   const allVehicles = await db.select().from(vehicles)
+    .where(eq(vehicles.isActive, true))
 
-  // Attach road waypoints to each vehicle
   const result = await Promise.all(
     allVehicles.map(async (vehicle) => {
-      if (!vehicle.roadId) return { ...vehicle, waypoints: '[]' }
+      if (!vehicle.roadId) return { ...vehicle, waypoints: '[]', roadName: '' }
       const [road] = await db
         .select()
         .from(roads)

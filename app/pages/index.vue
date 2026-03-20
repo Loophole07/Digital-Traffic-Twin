@@ -13,6 +13,17 @@
 
       <div class="w-px h-4 bg-gray-700"></div>
 
+      <!-- Active vehicles -->
+      <div class="flex items-center gap-2">
+        <div class="w-2 h-2 rounded-full bg-white"></div>
+        <span class="text-xs text-gray-400">Vehicles:</span>
+        <span class="text-xs font-semibold text-white">
+          {{ activeVehicles }} / 16
+        </span>
+      </div>
+
+      <div class="w-px h-4 bg-gray-700"></div>
+
       <!-- Traffic density -->
       <div class="flex items-center gap-2">
         <div
@@ -75,9 +86,11 @@ definePageMeta({
   layout: 'default',
 })
 
-// Fetch roads and traffic in parallel
-const [{ data: roads }, { data: traffic }] = await Promise.all([
+const [{ data: roads }, { data: traffic }, { data: vehicleData }] = await Promise.all([
   useFetch('/api/roads'),
   useFetch('/api/traffic'),
+  useFetch('/api/vehicles'),
 ])
+
+const activeVehicles = computed(() => (vehicleData.value as any[])?.length ?? 0)
 </script>

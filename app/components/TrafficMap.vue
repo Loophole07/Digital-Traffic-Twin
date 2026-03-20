@@ -108,10 +108,16 @@ function drawRoads(L: any) {
 }
 
 async function startSimulation(L: any) {
+  // Run density check immediately on load
+  await $fetch('/api/vehicles/density', { method: 'POST' })
   await updateVehicles(L)
   await updateTrafficLights(L)
 
   simulationInterval = setInterval(async () => {
+    // Every 10 seconds check density and activate/deactivate vehicles
+    if (Date.now() % 10000 < 1000) {
+      await $fetch('/api/vehicles/density', { method: 'POST' })
+    }
     await $fetch('/api/intersections/tick', { method: 'POST' })
     await $fetch('/api/vehicles/move', { method: 'POST' })
     await updateVehicles(L)

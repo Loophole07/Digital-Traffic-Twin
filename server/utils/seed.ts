@@ -106,22 +106,28 @@ export async function seedDatabase() {
   ])
 
   await db.insert(vehicles).values([
-    { name: 'Bus 01',   roadId: 1, progress: 0.0, speed: 1.2 },
-    { name: 'Bus 02',   roadId: 2, progress: 0.4, speed: 1.0 },
-    { name: 'Taxi 01',  roadId: 3, progress: 0.2, speed: 1.5 },
-    { name: 'Taxi 02',  roadId: 4, progress: 0.6, speed: 1.3 },
-    { name: 'Car 01',   roadId: 5, progress: 0.1, speed: 0.9 },
-    { name: 'Car 02',   roadId: 6, progress: 0.8, speed: 1.1 },
-    { name: 'Truck 01', roadId: 7, progress: 0.3, speed: 0.7 },
-    { name: 'Truck 02', roadId: 8, progress: 0.5, speed: 0.8 },
-  ])
+  // Always active — base 4 vehicles (night)
+  { name: 'Bus 01',    roadId: 1, progress: 0.0,  speed: 1.2, isActive: true },
+  { name: 'Taxi 01',   roadId: 3, progress: 0.2,  speed: 1.5, isActive: true },
+  { name: 'Car 01',    roadId: 5, progress: 0.1,  speed: 0.9, isActive: true },
+  { name: 'Truck 01',  roadId: 7, progress: 0.3,  speed: 0.7, isActive: true },
 
-  await db.insert(trafficLevels).values([
-    { period: 'morning', startHour: 7,  endHour: 10, density: 'high',   color: '#ef4444' },
-    { period: 'daytime', startHour: 10, endHour: 17, density: 'medium', color: '#f59e0b' },
-    { period: 'evening', startHour: 17, endHour: 20, density: 'high',   color: '#ef4444' },
-    { period: 'night',   startHour: 20, endHour: 7,  density: 'low',    color: '#22c55e' },
-  ])
+  // Daytime vehicles — active during 10am-5pm (8 total)
+  { name: 'Bus 02',    roadId: 2, progress: 0.4,  speed: 1.0, isActive: false },
+  { name: 'Taxi 02',   roadId: 4, progress: 0.6,  speed: 1.3, isActive: false },
+  { name: 'Car 02',    roadId: 6, progress: 0.8,  speed: 1.1, isActive: false },
+  { name: 'Truck 02',  roadId: 8, progress: 0.5,  speed: 0.8, isActive: false },
+
+  // Rush hour vehicles — active during 7-10am and 5-8pm (16 total)
+  { name: 'Bus 03',    roadId: 1, progress: 0.5,  speed: 1.1, isActive: false },
+  { name: 'Bus 04',    roadId: 2, progress: 0.7,  speed: 1.0, isActive: false },
+  { name: 'Taxi 03',   roadId: 3, progress: 0.3,  speed: 1.4, isActive: false },
+  { name: 'Taxi 04',   roadId: 4, progress: 0.9,  speed: 1.3, isActive: false },
+  { name: 'Car 03',    roadId: 5, progress: 0.6,  speed: 1.0, isActive: false },
+  { name: 'Car 04',    roadId: 6, progress: 0.2,  speed: 1.1, isActive: false },
+  { name: 'Truck 03',  roadId: 7, progress: 0.8,  speed: 0.8, isActive: false },
+  { name: 'Truck 04',  roadId: 8, progress: 0.4,  speed: 0.7, isActive: false },
+])
 
   const hash = await bcrypt.hash('admin123', 12)
   await db.insert(users).values({

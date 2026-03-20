@@ -5,7 +5,6 @@ import { advanceVehicle } from '../../utils/vehicleMover'
 import { getCurrentDensity } from '../../utils/trafficEngine'
 
 const STOP_DISTANCE = 0.02
-
 const ROAD1_STOP_PHASES = ['road2_green', 'road2_yellow', 'all_red', 'all_red_2']
 const ROAD2_STOP_PHASES = ['road1_green', 'road1_yellow', 'all_red', 'all_red_2']
 
@@ -13,7 +12,10 @@ export default defineEventHandler(async () => {
   const hour = new Date().getHours()
   const { density } = getCurrentDensity(hour)
 
+  // Only move active vehicles
   const allVehicles = await db.select().from(vehicles)
+    .where(eq(vehicles.isActive, true))
+
   const allIntersections = await db.select().from(intersections)
   const allRoads = await db.select().from(roads)
 
@@ -49,7 +51,6 @@ export default defineEventHandler(async () => {
   return { updated: allVehicles.length, density }
 })
 
-// Find closest point on road to intersection coordinate
 function getProgressAtCoordinate(
   waypoints: Array<{ lat: number; lng: number }>,
   targetLat: number,
@@ -57,7 +58,7 @@ function getProgressAtCoordinate(
 ): number {
   let closestProgress = 0
   let closestDistance = Infinity
-  const steps = 100 // check 100 points along road
+  const steps = 100
 
   for (let i = 0; i <= steps; i++) {
     const progress = i / steps
@@ -101,15 +102,12 @@ function isBlockedByRedLight(
 
     if (!mustStop) continue
 
-    // Get ACTUAL progress value where this intersection sits on this road
     const intersectionProgress = getProgressAtCoordinate(
       waypoints,
       intersection.lat,
       intersection.lng
     )
 
-    // Vehicle is approaching if it is behind the intersection
-    // and within STOP_DISTANCE of it
     const approaching =
       progress < intersectionProgress &&
       progress > intersectionProgress - STOP_DISTANCE

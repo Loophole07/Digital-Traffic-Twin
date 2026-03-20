@@ -20,6 +20,7 @@ export const vehicles = sqliteTable('vehicles', {
   roadId: integer('road_id').references(() => roads.id),
   progress: real('progress').default(0),
   speed: real('speed').default(1),
+  isActive: integer('is_active', { mode: 'boolean' }).default(true).notNull(),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .$defaultFn(() => new Date()),
 })
